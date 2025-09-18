@@ -1,5 +1,7 @@
 # MERN Stack Internship Assignment
 
+Drive Link: https://drive.google.com/drive/folders/1ubkoRxkCvNbK7lNkNgrAbUfUdhWKu_vl?usp=sharing
+
 A comprehensive student management system built with the MERN stack featuring authentication, role-based access control, and dashboard CRUD operations.
 
 ## 🚀 Features
