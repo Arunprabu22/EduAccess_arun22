@@ -12,7 +12,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole 
   const { isAuthenticated, user, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  // Only show generic loading spinner if we don't know auth state yet
+  // This prevents unmounting dashboard when doing background refreshes (like getCurrentUser)
+  if (isLoading && !isAuthenticated) {
     return <LoadingSpinner />;
   }
 

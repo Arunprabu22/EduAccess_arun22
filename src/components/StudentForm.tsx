@@ -13,6 +13,7 @@ const schema = yup.object({
     otherwise: (schema) => schema.notRequired(),
   }),
   course: yup.string().required('Course is required'),
+  isEmailVerified: yup.boolean(),
 });
 
 type FormData = yup.InferType<typeof schema>;
@@ -37,6 +38,7 @@ const StudentForm: React.FC<StudentFormProps> = ({ student, onSubmit, onCancel }
       name: student?.name || '',
       email: student?.email || '',
       course: student?.course || 'MERN Bootcamp',
+      isEmailVerified: student?.isEmailVerified || false,
     },
   });
 
@@ -53,91 +55,105 @@ const StudentForm: React.FC<StudentFormProps> = ({ student, onSubmit, onCancel }
 
   const handleFormSubmit = (data: FormData) => {
     const submitData = isEditing 
-      ? { name: data.name, email: data.email, course: data.course }
+      ? { name: data.name, email: data.email, course: data.course, isEmailVerified: data.isEmailVerified }
       : data;
     onSubmit(submitData);
   };
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-slate-300 mb-2">
           Full Name
         </label>
         <input
           {...register('name')}
           type="text"
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+          className="input-field"
           placeholder="Enter full name"
         />
         {errors.name && (
-          <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+          <p className="mt-1 text-sm text-red-400">{errors.name.message}</p>
         )}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-slate-300 mb-2">
           Email Address
         </label>
         <input
           {...register('email')}
           type="email"
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+          className="input-field"
           placeholder="Enter email address"
         />
         {errors.email && (
-          <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+          <p className="mt-1 text-sm text-red-400">{errors.email.message}</p>
         )}
       </div>
 
       {!isEditing && (
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-slate-300 mb-2">
             Password
           </label>
           <input
             {...register('password')}
             type="password"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            className="input-field"
             placeholder="Enter password"
           />
           {errors.password && (
-            <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+            <p className="mt-1 text-sm text-red-400">{errors.password.message}</p>
           )}
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">
-          Course
+        <label className="block text-sm font-medium text-slate-300 mb-2">
+          Course Track
         </label>
-        <select
-          {...register('course')}
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-        >
-          {courseOptions.map((course) => (
-            <option key={course} value={course}>
-              {course}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            {...register('course')}
+            className="input-field appearance-none cursor-pointer"
+          >
+            {courseOptions.map((course) => (
+              <option key={course} value={course} className="bg-slate-800 text-white">
+                {course}
+              </option>
+            ))}
+          </select>
+        </div>
         {errors.course && (
-          <p className="mt-1 text-sm text-red-600">{errors.course.message}</p>
+          <p className="mt-1 text-sm text-red-400">{errors.course.message}</p>
         )}
       </div>
+      
+      <div className="flex items-center space-x-3 bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
+          <input
+            {...register('isEmailVerified')}
+            type="checkbox"
+            id="isEmailVerified"
+            className="w-5 h-5 rounded border-slate-600 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-slate-900 bg-slate-700"
+          />
+          <label htmlFor="isEmailVerified" className="text-sm font-medium text-slate-200 cursor-pointer select-none">
+            Manually Verify Student (Bypass Email Verification)
+          </label>
+      </div>
 
-      <div className="flex justify-end space-x-3 pt-4">
+      <div className="flex justify-end space-x-3 pt-6 border-t border-slate-700/50">
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
+          className="px-4 py-2 border border-slate-600 rounded-xl text-slate-300 hover:bg-slate-800 transition-colors"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center space-x-2"
+          className="btn-primary flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <LoadingSpinner size="sm" />

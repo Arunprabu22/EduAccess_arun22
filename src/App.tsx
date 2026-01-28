@@ -11,6 +11,7 @@ import Navbar from './components/Navbar';
 
 // Pages
 import Home from './pages/Home';
+import EduVerse from './pages/EduVerse';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import AdminDashboard from './pages/AdminDashboard';
@@ -26,11 +27,12 @@ function App() {
     <Provider store={store}>
       <Router>
         <AuthProvider>
-          <div className="min-h-screen bg-gray-50">
+          <div className="min-h-screen bg-slate-900 text-slate-100 selection:bg-indigo-500/30">
             <Navbar />
-            <main className="container mx-auto px-4 py-8">
+            <main>
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/eduverse" element={<EduVerse />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/verify-email/:token" element={<VerifyEmail />} />
@@ -42,7 +44,9 @@ function App() {
                   path="/admin"
                   element={
                     <ProtectedRoute requiredRole="admin">
-                      <AdminDashboard />
+                      <div className="container mx-auto px-4 py-8">
+                        <AdminDashboard />
+                      </div>
                     </ProtectedRoute>
                   }
                 />
@@ -50,7 +54,9 @@ function App() {
                   path="/dashboard"
                   element={
                     <ProtectedRoute requiredRole="student">
-                      <StudentDashboard />
+                      <div className="container mx-auto px-4 py-8">
+                        <StudentDashboard />
+                      </div>
                     </ProtectedRoute>
                   }
                 />
@@ -58,7 +64,9 @@ function App() {
                   path="/profile"
                   element={
                     <ProtectedRoute>
-                      <Profile />
+                      <div className="container mx-auto px-4 py-8">
+                        <Profile />
+                      </div>
                     </ProtectedRoute>
                   }
                 />
@@ -77,10 +85,11 @@ function App() {
               pauseOnFocusLoss
               draggable
               pauseOnHover
-              theme="light"
+              theme="dark"
             />
           </div>
         </AuthProvider>
+
       </Router>
     </Provider>
   );

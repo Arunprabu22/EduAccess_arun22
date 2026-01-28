@@ -1,13 +1,13 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { authAPI } from '../../services/api';
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { authAPI } from "../../services/api";
 
 export interface User {
   _id: string;
   name: string;
   email: string;
-  role: 'admin' | 'student';
+  role: "admin" | "student";
   course?: string;
-  enrollmentDate: string;
+  enrollmentDate?: string;
   isEmailVerified: boolean;
   createdAt: string;
   updatedAt: string;
@@ -23,74 +23,87 @@ interface AuthState {
 
 const initialState: AuthState = {
   user: null,
-  token: localStorage.getItem('token'),
+  token: localStorage.getItem("token"),
   isLoading: false,
   error: null,
-  isAuthenticated: !!localStorage.getItem('token'),
+  isAuthenticated: !!localStorage.getItem("token"),
 };
 
 // Async thunks
 export const login = createAsyncThunk(
-  'auth/login',
-  async (credentials: { email: string; password: string }, { rejectWithValue }) => {
+  "auth/login",
+  async (
+    credentials: { email: string; password: string },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await authAPI.login(credentials);
-      localStorage.setItem('token', response.data.token);
+      localStorage.setItem("token", response.data.token);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Login failed');
+      return rejectWithValue(error.response?.data?.message || "Login failed");
     }
   }
 );
 
 export const signup = createAsyncThunk(
-  'auth/signup',
-  async (userData: {
-    name: string;
-    email: string;
-    password: string;
-    role?: string;
-    course?: string;
-  }, { rejectWithValue }) => {
+  "auth/signup",
+  async (
+    userData: {
+      name: string;
+      email: string;
+      password: string;
+      role?: string;
+      course?: string;
+    },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await authAPI.signup(userData);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Signup failed');
+      return rejectWithValue(error.response?.data?.message || "Signup failed");
     }
   }
 );
 
 export const getCurrentUser = createAsyncThunk(
-  'auth/getCurrentUser',
+  "auth/getCurrentUser",
   async (_, { rejectWithValue }) => {
     try {
       const response = await authAPI.getCurrentUser();
       return response.data.user;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to get user');
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to get user"
+      );
     }
   }
 );
 
 export const changePassword = createAsyncThunk(
-  'auth/changePassword',
-  async (passwords: { currentPassword: string; newPassword: string }, { rejectWithValue }) => {
+  "auth/changePassword",
+  async (
+    passwords: { currentPassword: string; newPassword: string },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await authAPI.changePassword(passwords);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Password change failed');
+      return rejectWithValue(
+        error.response?.data?.message || "Password change failed"
+      );
     }
   }
 );
 
 const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     logout: (state) => {
-      localStorage.removeItem('token');
+      localStorage.removeItem("token");
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
@@ -147,7 +160,7 @@ const authSlice = createSlice({
       .addCase(getCurrentUser.rejected, (state) => {
         state.isLoading = false;
         state.isAuthenticated = false;
-        localStorage.removeItem('token');
+        localStorage.removeItem("token");
         state.token = null;
       })
       // Change password

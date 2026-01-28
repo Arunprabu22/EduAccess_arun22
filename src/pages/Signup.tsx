@@ -63,7 +63,7 @@ const Signup: React.FC = () => {
   const onSubmit = async (data: FormData) => {
     try {
       const result = await dispatch(signup(data)).unwrap();
-      toast.success(result.message || 'Registration successful! Please check your email.');
+      toast.success(result.message || 'Account created! Pending admin approval.');
       navigate('/login');
     } catch (error) {
       // Error is handled in the reducer
@@ -82,107 +82,109 @@ const Signup: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100">
-            <UserPlus className="h-6 w-6 text-green-600" />
+    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+       {/* Background blobs */}
+       <div className="absolute top-0 right-1/2 w-96 h-96 bg-emerald-600/20 rounded-full blur-[100px] -z-10 animate-pulse-slow" />
+       <div className="absolute bottom-0 left-1/2 w-96 h-96 bg-indigo-600/20 rounded-full blur-[100px] -z-10 animate-float" />
+
+      <div className="max-w-md w-full glass-card p-8 shadow-2xl">
+        <div className="text-center">
+          <div className="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-emerald-500/20 mb-4">
+            <UserPlus className="h-6 w-6 text-emerald-400" />
           </div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Create your account
+          <h2 className="text-3xl font-bold text-white mb-2">
+            Create Account
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Or{' '}
-            <Link
-              to="/login"
-              className="font-medium text-blue-600 hover:text-blue-500 transition-colors"
-            >
-              sign in to your existing account
-            </Link>
+          <p className="text-sm text-slate-400">
+            Join the EduVerse today
           </p>
         </div>
         
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-4">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-2">
                 Full Name
               </label>
               <input
                 {...register('name')}
                 type="text"
                 autoComplete="name"
-                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="input-field"
                 placeholder="Enter your full name"
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
+                <p className="mt-1 text-sm text-red-400">{errors.name.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">
                 Email address
               </label>
               <input
                 {...register('email')}
                 type="email"
                 autoComplete="email"
-                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="input-field"
                 placeholder="Enter your email"
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
+                <p className="mt-1 text-sm text-red-400">{errors.email.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="role" className="block text-sm font-medium text-slate-300 mb-2">
                 Role
               </label>
-              <select
-                {...register('role')}
-                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              >
-                <option value="student">Student</option>
-                <option value="admin">Administrator</option>
-              </select>
+              <div className="relative">
+                <select
+                  {...register('role')}
+                  className="input-field appearance-none cursor-pointer"
+                >
+                  <option value="student" className="bg-slate-800 text-white">Student</option>
+                  <option value="admin" className="bg-slate-800 text-white">Administrator</option>
+                </select>
+              </div>
               {errors.role && (
-                <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
+                <p className="mt-1 text-sm text-red-400">{errors.role.message}</p>
               )}
             </div>
 
             {watchRole === 'student' && (
               <div>
-                <label htmlFor="course" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="course" className="block text-sm font-medium text-slate-300 mb-2">
                   Course
                 </label>
-                <select
-                  {...register('course')}
-                  className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                >
-                  {courseOptions.map((course) => (
-                    <option key={course} value={course}>
-                      {course}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    {...register('course')}
+                    className="input-field appearance-none cursor-pointer"
+                  >
+                    {courseOptions.map((course) => (
+                      <option key={course} value={course} className="bg-slate-800 text-white">
+                        {course}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 {errors.course && (
-                  <p className="mt-1 text-sm text-red-600">{errors.course.message}</p>
+                  <p className="mt-1 text-sm text-red-400">{errors.course.message}</p>
                 )}
               </div>
             )}
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="password" className="block text-sm font-medium text-slate-300 mb-2">
                 Password
               </label>
-              <div className="mt-1 relative">
+              <div className="relative">
                 <input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  className="appearance-none relative block w-full px-3 py-2 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="input-field pr-10"
                   placeholder="Enter your password"
                 />
                 <button
@@ -191,27 +193,27 @@ const Signup: React.FC = () => {
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   )}
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+                <p className="mt-1 text-sm text-red-400">{errors.password.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-300 mb-2">
                 Confirm Password
               </label>
-              <div className="mt-1 relative">
+              <div className="relative">
                 <input
                   {...register('confirmPassword')}
                   type={showConfirmPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  className="appearance-none relative block w-full px-3 py-2 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                  className="input-field pr-10"
                   placeholder="Confirm your password"
                 />
                 <button
@@ -220,14 +222,14 @@ const Signup: React.FC = () => {
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   )}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+                <p className="mt-1 text-sm text-red-400">{errors.confirmPassword.message}</p>
               )}
             </div>
           </div>
@@ -236,7 +238,7 @@ const Signup: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="btn-primary w-full flex justify-center py-3"
             >
               {isLoading ? (
                 <LoadingSpinner size="sm" />
@@ -245,6 +247,16 @@ const Signup: React.FC = () => {
               )}
             </button>
           </div>
+
+          <p className="mt-2 text-center text-sm text-slate-400">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              Sign in
+            </Link>
+          </p>
         </form>
       </div>
     </div>

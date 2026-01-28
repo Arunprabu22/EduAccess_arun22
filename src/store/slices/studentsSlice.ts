@@ -54,6 +54,7 @@ export const createStudent = createAsyncThunk(
     email: string;
     password: string;
     course: string;
+    isEmailVerified?: boolean;
   }, { rejectWithValue }) => {
     try {
       const response = await studentsAPI.create(studentData);
@@ -66,7 +67,7 @@ export const createStudent = createAsyncThunk(
 
 export const updateStudent = createAsyncThunk(
   'students/updateStudent',
-  async ({ id, data }: { id: string; data: { name?: string; email?: string; course?: string } }, { rejectWithValue }) => {
+  async ({ id, data }: { id: string; data: { name?: string; email?: string; course?: string; isEmailVerified?: boolean } }, { rejectWithValue }) => {
     try {
       const response = await studentsAPI.update(id, data);
       return response.data;
@@ -118,7 +119,12 @@ const studentsSlice = createSlice({
       .addCase(fetchStudents.fulfilled, (state, action) => {
         state.isLoading = false;
         state.students = action.payload.students;
-        state.pagination = action.payload.pagination;
+        state.pagination = {
+          current: action.payload.page,
+          total: action.payload.pages,
+          count: action.payload.students.length,
+          totalStudents: action.payload.total,
+        };
       })
       .addCase(fetchStudents.rejected, (state, action) => {
         state.isLoading = false;

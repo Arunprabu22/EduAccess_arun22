@@ -4,6 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useLocation } from 'react-router-dom';
 import { RootState, AppDispatch } from '../store';
 import { changePassword, updateUser } from '../store/slices/authSlice';
 import { usersAPI } from '../services/api';
@@ -27,6 +28,7 @@ type PasswordFormData = yup.InferType<typeof passwordSchema>;
 
 const Profile: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const location = useLocation();
   const { user, isLoading } = useSelector((state: RootState) => state.auth);
   const [activeTab, setActiveTab] = useState<'profile' | 'password'>('profile');
   const [showPasswords, setShowPasswords] = useState({
@@ -34,6 +36,12 @@ const Profile: React.FC = () => {
     new: false,
     confirm: false,
   });
+
+  useEffect(() => {
+    if (location.state?.activeTab) {
+      setActiveTab(location.state.activeTab);
+    }
+  }, [location.state]);
 
   const profileForm = useForm<ProfileFormData>({
     resolver: yupResolver(profileSchema),
@@ -93,75 +101,75 @@ const Profile: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8 pt-20">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
-        <p className="text-gray-600">Manage your account information and security settings</p>
+      <div className="glass-card p-8">
+        <h1 className="text-3xl font-bold text-white mb-2">Profile Settings</h1>
+        <p className="text-slate-400">Manage your account information and security settings</p>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8">
+      <div className="glass-card overflow-hidden">
+        <nav className="flex divide-x divide-slate-700/50">
           <button
             onClick={() => setActiveTab('profile')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+            className={`flex-1 py-4 px-6 text-sm font-medium transition-colors flex items-center justify-center space-x-2 ${
               activeTab === 'profile'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-indigo-600/20 text-indigo-400'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <User className="w-4 h-4 inline mr-2" />
-            Profile Information
+            <User className="w-4 h-4" />
+            <span>Profile Information</span>
           </button>
           <button
             onClick={() => setActiveTab('password')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+            className={`flex-1 py-4 px-6 text-sm font-medium transition-colors flex items-center justify-center space-x-2 ${
               activeTab === 'password'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'bg-indigo-600/20 text-indigo-400'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <Lock className="w-4 h-4 inline mr-2" />
-            Change Password
+            <Lock className="w-4 h-4" />
+            <span>Change Password</span>
           </button>
         </nav>
       </div>
 
       {/* Profile Information Tab */}
       {activeTab === 'profile' && (
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">Profile Information</h2>
+        <div className="glass-card p-8 animate-fade-in-up">
+          <h2 className="text-xl font-bold text-white mb-6">Personal Details</h2>
           
           <form onSubmit={profileForm.handleSubmit(onSubmitProfile)} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-slate-300 mb-2">
                   Full Name
                 </label>
                 <input
                   {...profileForm.register('name')}
                   type="text"
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-field"
                 />
                 {profileForm.formState.errors.name && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1 text-sm text-red-400">
                     {profileForm.formState.errors.name.message}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-slate-300 mb-2">
                   Email Address
                 </label>
                 <input
                   {...profileForm.register('email')}
                   type="email"
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-field"
                 />
                 {profileForm.formState.errors.email && (
-                  <p className="mt-1 text-sm text-red-600">
+                  <p className="mt-1 text-sm text-red-400">
                     {profileForm.formState.errors.email.message}
                   </p>
                 )}
@@ -170,31 +178,33 @@ const Profile: React.FC = () => {
 
             {user?.role === 'student' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Course
+                <label className="block text-sm font-medium text-slate-300 mb-2">
+                  Course Track
                 </label>
-                <select
-                  {...profileForm.register('course')}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                >
-                  {courseOptions.map((course) => (
-                    <option key={course} value={course}>
-                      {course}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    {...profileForm.register('course')}
+                    className="input-field appearance-none cursor-pointer"
+                  >
+                    {courseOptions.map((course) => (
+                      <option key={course} value={course} className="bg-slate-800 text-white">
+                        {course}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-6 border-t border-gray-200">
-              <div className="text-sm text-gray-600">
-                <p>Role: <span className="font-medium capitalize">{user?.role}</span></p>
+            <div className="flex items-center justify-between pt-6 border-t border-slate-700/50">
+              <div className="text-sm text-slate-400">
+                <p>Role: <span className="font-medium capitalize text-indigo-400">{user?.role}</span></p>
                 <p>Member since: {user?.createdAt && new Date(user.createdAt).toLocaleDateString()}</p>
               </div>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center space-x-2"
+                className="btn-primary flex items-center space-x-2"
               >
                 {isLoading ? (
                   <LoadingSpinner size="sm" />
@@ -212,19 +222,19 @@ const Profile: React.FC = () => {
 
       {/* Change Password Tab */}
       {activeTab === 'password' && (
-        <div className="bg-white p-6 rounded-lg shadow">
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">Change Password</h2>
+        <div className="glass-card p-8 animate-fade-in-up">
+          <h2 className="text-xl font-bold text-white mb-6">Security Settings</h2>
           
           <form onSubmit={passwordForm.handleSubmit(onSubmitPassword)} className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-300 mb-2">
                 Current Password
               </label>
-              <div className="mt-1 relative">
+              <div className="relative">
                 <input
                   {...passwordForm.register('currentPassword')}
                   type={showPasswords.current ? 'text' : 'password'}
-                  className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-field pr-10"
                 />
                 <button
                   type="button"
@@ -232,28 +242,28 @@ const Profile: React.FC = () => {
                   onClick={() => setShowPasswords({ ...showPasswords, current: !showPasswords.current })}
                 >
                   {showPasswords.current ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   )}
                 </button>
               </div>
               {passwordForm.formState.errors.currentPassword && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1 text-sm text-red-400">
                   {passwordForm.formState.errors.currentPassword.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-300 mb-2">
                 New Password
               </label>
-              <div className="mt-1 relative">
+              <div className="relative">
                 <input
                   {...passwordForm.register('newPassword')}
                   type={showPasswords.new ? 'text' : 'password'}
-                  className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-field pr-10"
                 />
                 <button
                   type="button"
@@ -261,28 +271,28 @@ const Profile: React.FC = () => {
                   onClick={() => setShowPasswords({ ...showPasswords, new: !showPasswords.new })}
                 >
                   {showPasswords.new ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   )}
                 </button>
               </div>
               {passwordForm.formState.errors.newPassword && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1 text-sm text-red-400">
                   {passwordForm.formState.errors.newPassword.message}
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-300 mb-2">
                 Confirm New Password
               </label>
-              <div className="mt-1 relative">
+              <div className="relative">
                 <input
                   {...passwordForm.register('confirmPassword')}
                   type={showPasswords.confirm ? 'text' : 'password'}
-                  className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="input-field pr-10"
                 />
                 <button
                   type="button"
@@ -290,24 +300,24 @@ const Profile: React.FC = () => {
                   onClick={() => setShowPasswords({ ...showPasswords, confirm: !showPasswords.confirm })}
                 >
                   {showPasswords.confirm ? (
-                    <EyeOff className="h-4 w-4 text-gray-400" />
+                    <EyeOff className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   ) : (
-                    <Eye className="h-4 w-4 text-gray-400" />
+                    <Eye className="h-4 w-4 text-slate-400 hover:text-white transition-colors" />
                   )}
                 </button>
               </div>
               {passwordForm.formState.errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1 text-sm text-red-400">
                   {passwordForm.formState.errors.confirmPassword.message}
                 </p>
               )}
             </div>
 
-            <div className="pt-6 border-t border-gray-200">
+            <div className="pt-6 border-t border-slate-700/50">
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center space-x-2"
+                className="btn-primary flex items-center space-x-2"
               >
                 {isLoading ? (
                   <LoadingSpinner size="sm" />

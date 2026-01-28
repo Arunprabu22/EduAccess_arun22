@@ -65,10 +65,10 @@ export const studentsAPI = {
   
   getById: (id: string) => api.get(`/students/${id}`),
   
-  create: (data: { name: string; email: string; password: string; course: string }) =>
+  create: (data: { name: string; email: string; password: string; course: string; isEmailVerified?: boolean }) =>
     api.post('/students', data),
   
-  update: (id: string, data: { name?: string; email?: string; course?: string }) =>
+  update: (id: string, data: { name?: string; email?: string; course?: string; isEmailVerified?: boolean }) =>
     api.put(`/students/${id}`, data),
   
   delete: (id: string) => api.delete(`/students/${id}`),
@@ -80,11 +80,19 @@ export const studentsAPI = {
 export const usersAPI = {
   getProfile: () => api.get('/users/profile'),
   
-  updateProfile: (data: { name?: string; email?: string; course?: string }) =>
+  updateProfile: (data: { name?: string; email?: string; course?: string; isEmailVerified?: boolean }) =>
     api.put('/users/profile', data),
   
   getAll: (params: { page?: number; limit?: number; search?: string; role?: string } = {}) =>
     api.get('/users', { params }),
+};
+
+// Announcements API
+export const announcementsAPI = {
+  getAll: () => api.get('/announcements'),
+  create: (data: { title: string; content: string; type?: string; priority?: string }) => 
+    api.post('/announcements', data),
+  delete: (id: string) => api.delete(`/announcements/${id}`),
 };
 
 export default api;

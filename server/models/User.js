@@ -4,88 +4,54 @@ import bcrypt from 'bcryptjs';
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, 'Name is required'],
+    required: [true, 'Please provide a name'],
     trim: true,
-    minlength: [2, 'Name must be at least 2 characters'],
-    maxlength: [50, 'Name cannot exceed 50 characters']
   },
   email: {
     type: String,
-    required: [true, 'Email is required'],
+    required: [true, 'Please provide an email'],
     unique: true,
-    lowercase: true,
-    trim: true,
-    match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email']
+    match: [
+      /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+      'Please provide a valid email',
+    ],
   },
   password: {
     type: String,
-    required: [true, 'Password is required'],
-    minlength: [6, 'Password must be at least 6 characters']
+    required: [true, 'Please provide a password'],
+    minlength: 6,
+    select: false,
   },
   role: {
     type: String,
-    enum: ['admin', 'student'],
-    default: 'student'
+    enum: ['student', 'admin'],
+    default: 'student',
   },
   course: {
     type: String,
-    required: function() {
-      return this.role === 'student';
-    },
-    default: 'MERN Bootcamp'
-  },
-  enrollmentDate: {
-    type: Date,
-    default: Date.now
+    default: 'MERN Bootcamp', // Default for now
   },
   isEmailVerified: {
     type: Boolean,
-    default: false
+    default: false,
   },
-  emailVerificationToken: String,
-  emailVerificationExpires: Date,
-  passwordResetToken: String,
-  passwordResetExpires: Date,
-  lastLogin: Date,
-  isActive: {
-    type: Boolean,
-    default: true
+  verifyEmailToken: String,
+  resetPasswordToken: String,
+  resetPasswordExpire: Date,
+}, { timestamps: true });
+
+// Encrypt password using bcrypt
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) {
+    return;
   }
-}, {
-  timestamps: true
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Index for better query performance
-userSchema.index({ email: 1 });
-userSchema.index({ role: 1 });
-
-// Hash password before saving
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) return next();
-  
-  try {
-    const salt = await bcrypt.genSalt(12);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Compare password method
-userSchema.methods.comparePassword = async function(candidatePassword) {
-  return await bcrypt.compare(candidatePassword, this.password);
-};
-
-// Get public profile data
-userSchema.methods.getPublicProfile = function() {
-  const userObject = this.toObject();
-  delete userObject.password;
-  delete userObject.emailVerificationToken;
-  delete userObject.emailVerificationExpires;
-  delete userObject.passwordResetToken;
-  delete userObject.passwordResetExpires;
-  return userObject;
+// Match user entered password to hashed password in database
+userSchema.methods.matchPassword = async function (enteredPassword) {
+  return await bcrypt.compare(enteredPassword, this.password);
 };
 
 export default mongoose.model('User', userSchema);
