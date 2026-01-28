@@ -70,20 +70,29 @@ const PORT = process.env.PORT || 5000;
 
 // Connect to MongoDB and start server
 // Connect to MongoDB
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log('✅ Connected to MongoDB');
-    // Only listen if run directly (not imported as a module for Vercel)
-    if (process.argv[1] === fileURLToPath(import.meta.url)) {
-      app.listen(PORT, () => {
-        console.log(`🚀 Server running on port ${PORT}`);
-        console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
-      });
+const connectDB = async () => {
+  try {
+    if (mongoose.connection.readyState === 1) {
+      return;
     }
-  })
-  .catch((err) => {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('✅ Connected to MongoDB');
+  } catch (err) {
     console.error('❌ MongoDB connection error:', err);
-  });
+    process.exit(1);
+  }
+};
 
+// Only listen if run directly (not imported as a module for Vercel)
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  connectDB().then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
+    });
+  });
+}
+
+export { connectDB };
 export default app;
+

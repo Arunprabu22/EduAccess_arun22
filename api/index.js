@@ -1,7 +1,9 @@
-import app from '../server/index.js';
+import app, { connectDB } from '../server/index.js';
 
 export default async function handler(req, res) {
+  // Ensure DB connection is established
+  await connectDB();
+  
   // Pass the request to the Express app
-  // This allows the Express app to handle routing
   app(req, res);
 }
